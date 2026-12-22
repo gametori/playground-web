@@ -19,6 +19,7 @@ import {
 } from 'lucide-react'
 import catalog from './games.json'
 import { circuits, loadCatalog, matches, playUrl, type Game, type Track } from './catalog'
+import { AuthControl } from './AuthControl'
 
 const pages = { home: '홈', games: '전체 게임', favorites: '찜한 게임' }
 type Page = keyof typeof pages
@@ -261,10 +262,12 @@ export default function Home() {
               target="_blank"
               rel="noopener noreferrer"
               title="GitHub에서 게임 제안하기"
+              aria-label="게임 제안"
             >
               <Lightbulb size={18} />
-              게임 제안
+              <span>게임 제안</span>
             </a>
+            <AuthControl />
           </div>
         </div>
       </header>

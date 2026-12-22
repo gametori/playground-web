@@ -21,7 +21,7 @@ async function startVeloce() {
     return
   }
 
-  const game = ['racing-game', 'veloce-racing']
+  const game = ['games/veloce-racing', 'racing-game', 'veloce-racing']
     .map((name) => new URL(`../../${name}/`, import.meta.url))
     .find((root) =>
       ['scripts/serve.mjs', 'dist/index.html', 'runtime/rooms.mjs'].every((file) =>
@@ -29,7 +29,7 @@ async function startVeloce() {
       ),
     )
   if (!game) {
-    throw new Error('옆 폴더의 racing-game 또는 veloce-racing에서 npm ci && npm run build를 먼저 실행하세요.')
+    throw new Error('../games/veloce-racing에서 npm ci && npm run build를 먼저 실행하세요.')
   }
   // Use the game's server directly so it never switches to a different port.
   const { server } = await import(new URL('scripts/serve.mjs', game))

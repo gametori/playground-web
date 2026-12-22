@@ -7,6 +7,8 @@
 Node.js 22.14 이상이 필요합니다. 22.x를 권장합니다. 홈페이지는 Next.js 16, TypeScript, Tailwind CSS로 만들었습니다.
 
 ```sh
+mkdir -p gametori
+cd gametori
 git clone https://github.com/gametori/playground-web.git
 cd playground-web
 npm ci
@@ -16,21 +18,25 @@ npm ci
 
 홈페이지만 보려면 `npm run dev`를 실행하고 [겜토리](http://127.0.0.1:3000)를 여세요.
 
-**VELOCE도 함께 실행**하려면 `playground-web` 폴더에서 아래 명령을 실행하세요. 같은 상위 폴더에 이미 빌드한 `racing-game` 또는 `veloce-racing`이 있다면 마지막 줄만 실행하면 됩니다.
+**VELOCE도 함께 실행**하려면 `playground-web` 폴더에서 아래 명령을 실행하세요. 이미 빌드한 `../games/veloce-racing`이 있으면 마지막 줄만 실행하면 됩니다. 기존 경로인 `../racing-game`, `../veloce-racing`도 지원합니다.
 
 ```sh
-git clone https://github.com/gametori/veloce-racing.git ../veloce-racing
-(cd ../veloce-racing && npm ci && npm run build)
+mkdir -p ../games
+git clone https://github.com/gametori/veloce-racing.git ../games/veloce-racing
+(cd ../games/veloce-racing && npm ci && npm run build)
 npm run dev:local
 ```
 
 [겜토리](http://127.0.0.1:3000)에서 플레이를 누르면 [VELOCE](http://127.0.0.1:5178)가 열립니다. 이미 실행 중인 VELOCE는 그대로 사용합니다. Ctrl+C로 종료하면 이번에 시작한 서버만 닫힙니다.
 
-## 게임 등록과 배포
+## 카탈로그 연결과 배포
 
-1. [게임 목록](app/games.json) 배열에 게임을 추가하고 `url`에 게임의 공개 HTTPS 주소를 입력합니다. 로컬에서는 `localUrl`을 우선합니다. 외부에서 접속했을 때 `url`이 비어 있으면 준비 중 안내가 표시됩니다.
-2. `npm run check`로 타입 검사, 테스트, Next.js 빌드를 순서대로 실행합니다.
-3. 생성된 `out/` 폴더의 내용 전체를 정적 호스팅의 웹 루트(`/`)에 배포합니다. 게임 목록을 변경하면 다시 빌드하고 배포하세요.
+브라우저는 처음에 [기본 게임 목록](app/games.json)을 표시하고 페이지를 열 때마다 카탈로그 서비스에서 최신 목록을 가져옵니다. 서버에 연결할 수 없거나 5초 안에 유효한 응답을 받지 못하면 기본 목록을 유지합니다. 정상 응답이 빈 배열이면 등록된 게임이 없다고 안내합니다.
+
+- **로컬**에서는 카탈로그 서버가 실행 중일 때 `http://127.0.0.1:18082/api/v1/games`를 조회합니다. 게임 실행 주소는 `id`가 일치하는 기본 목록의 `localUrl`을 우선합니다.
+- **배포**할 때는 `npm run check`로 타입 검사, 테스트, 빌드를 마친 뒤 `out/` 전체를 웹 루트에 올리세요. 같은 호스트의 `GET /api/v1/games`를 카탈로그 서비스로 전달하세요. 게임의 공개 HTTPS 주소는 `url`에 넣습니다. 비어 있으면 준비 중 안내가 표시됩니다.
+
+DB에서 게임 목록을 바꾸면 새로고침으로 반영됩니다. 기본 목록이나 정적 자산을 수정하면 다시 빌드하세요.
 
 홈페이지 빌드에는 게임 서버가 포함되지 않습니다. VELOCE 멀티플레이는 게임 호스트의 `/ws` 연결이 필요합니다. 서킷별 링크는 게임 주소 뒤에 `?track=costa`, `?track=alpine`, `?track=dunes`를 붙입니다.
 

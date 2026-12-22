@@ -18,10 +18,8 @@ import {
   Zap,
 } from 'lucide-react'
 import catalog from './games.json'
-import { circuits, matches, playUrl, type Game, type Track } from './catalog'
+import { circuits, loadCatalog, matches, playUrl, type Game, type Track } from './catalog'
 
-const games: Game[] = catalog
-const featured = games[0]
 const pages = { home: '홈', games: '전체 게임', favorites: '찜한 게임' }
 type Page = keyof typeof pages
 type Modal = { type: 'search' } | { type: 'info' | 'offline'; game: Game }
@@ -118,6 +116,8 @@ function Tracks({ play, info }: { play: (track: Track) => void; info: () => void
 }
 
 export default function Home() {
+  const [games, setGames] = useState<Game[]>(catalog)
+  const featured = games[0]
   const [page, setPage] = useState<Page>('home')
   const [saved, setSaved] = useState<string[]>([])
   const [modal, setModal] = useState<Modal | null>(null)
@@ -129,6 +129,19 @@ export default function Home() {
     setQuery('')
     setModal({ type: 'search' })
   }
+
+  useEffect(() => {
+    const controller = new AbortController()
+    const timer = window.setTimeout(() => controller.abort(), 5000)
+    loadCatalog(location.hostname, catalog, controller.signal).then((list) => {
+      window.clearTimeout(timer)
+      if (!controller.signal.aborted) setGames(list)
+    })
+    return () => {
+      window.clearTimeout(timer)
+      controller.abort()
+    }
+  }, [])
 
   useEffect(() => {
     function navigate() {
@@ -146,7 +159,7 @@ export default function Home() {
     navigate()
     try {
       const ids: unknown = JSON.parse(localStorage.getItem('gametori.saved') ?? '[]')
-      if (Array.isArray(ids)) setSaved(games.map((game) => game.id).filter((id) => ids.includes(id)))
+      if (Array.isArray(ids)) setSaved(ids.filter((id) => typeof id === 'string'))
     } catch {
       /* Keep favorites in memory when storage is unavailable. */
     }
@@ -257,7 +270,13 @@ export default function Home() {
       </header>
 
       <main className="wrap">
-        {page === 'home' ? (
+        {!games.length ? (
+          <section className="empty text-center">
+            <Gamepad2 size={36} />
+            <h1>아직 등록된 게임이 없어요</h1>
+            <p>새 게임이 등록되면 여기서 바로 플레이할 수 있어요.</p>
+          </section>
+        ) : page === 'home' ? (
           <>
             <section className="hero relative overflow-hidden flex items-center" aria-labelledby="feature">
               <img
@@ -367,7 +386,7 @@ export default function Home() {
               <h2 id="dialog-title">{modal.game.title} 게임 정보</h2>
               <Specs game={modal.game} />
               <p>{modal.game.about}</p>
-              {modal.game.instructions?.length && (
+              {modal.game.instructions && modal.game.instructions.length > 0 && (
                 <>
                   <h3>
                     <Keyboard size={19} />
